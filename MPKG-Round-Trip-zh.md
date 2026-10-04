@@ -145,8 +145,8 @@ Wallpaper Engine 的手机端导出（区别于本工具产出的包）通常存
 
 ## 相关页面
 
-- [架构](Architecture)
-- [批处理模式](Batch-Modes)
-- [TEX 格式](TEX-Format)
-- [纹理编码](Texture-Encoding)
-- [打包模式](Pack-Mode)
+- [架构](Architecture-zh)
+- [批处理模式](Batch-Modes-zh)
+- [TEX 格式](TEX-Format-zh)
+- [纹理编码](Texture-Encoding-zh)
+- [打包模式](Pack-Mode-zh)

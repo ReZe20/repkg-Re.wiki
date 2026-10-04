@@ -130,7 +130,7 @@
    结束、退出码为 0；只有清单缺失或非法时才以 1 退出（`README.md:98-100`）。
 
 stderr 上那唯一一行 `* gate: …` 告诉你这次运行选定的内存与线程读数
-（`RePKG_Re.Cli/Command/Batch.cs:49-53`）；见[内存与线程](Memory-And-Threading)。
+（`RePKG_Re.Cli/Command/Batch.cs:49-53`）；见[内存与线程](Memory-And-Threading-zh)。
 
 ### 在 git-bash 下测一个可执行程序
 
@@ -183,7 +183,7 @@ stderr 上那唯一一行 `* gate: …` 告诉你这次运行选定的内存与�
 
 ## 相关页面
 
-* [首页](Home) — 仓库总览
-* [构建、CI 与发布](Build-CI-And-Release) — 那个测试 job 是怎么被调起来的，以及 CI 断言什么
-* [TEX 格式](TEX-Format) — 这些夹具构建出的字节布局
-* [PKG 格式](PKG-Format) — 写出时被断言的那些容器不变式
+* [首页](Home-zh) — 仓库总览
+* [构建、CI 与发布](Build-CI-And-Release-zh) — 那个测试 job 是怎么被调起来的，以及 CI 断言什么
+* [TEX 格式](TEX-Format-zh) — 这些夹具构建出的字节布局
+* [PKG 格式](PKG-Format-zh) — 写出时被断言的那些容器不变式

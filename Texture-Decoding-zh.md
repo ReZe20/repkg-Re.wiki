@@ -3,7 +3,7 @@
 [English](Texture-Decoding) | **简体中文**
 
 这一页讲 `.tex` 的读侧：磁盘上的字节 → 内存里的 mipmap → 一张 ImageSharp 位图 → 编码好的图像字节（PNG、GIF，或原始 mp4）。它讲谁调用谁、按什么顺序调用，以及这个顺序为什么这么选。
-字段级的字节布局在 [TEX 格式](TEX-Format) 里，这一页不重复它们。
+字段级的字节布局在 [TEX 格式](TEX-Format-zh) 里，这一页不重复它们。
 
 ## 调用链
 
@@ -159,8 +159,8 @@ mip 0 并不总是可见的那张图。当 mipmap 尺寸与 `Header.ImageWidth` 
 
 ## 相关页面
 
-- [TEX 格式](TEX-Format) — 头部、容器与帧表的字节布局
-- [纹理编码](Texture-Encoding) — 同一批结构的写侧
-- [内存与线程](Memory-And-Threading) — 这条路径周围的内存闸与工作线程数
-- [PKG 格式](PKG-Format) — 一条 `.tex` 条目在包里怎么定位
-- [测试与已知缺口](Testing-And-Known-Gaps) — 覆盖这条链的往返测试
+- [TEX 格式](TEX-Format-zh) — 头部、容器与帧表的字节布局
+- [纹理编码](Texture-Encoding-zh) — 同一批结构的写侧
+- [内存与线程](Memory-And-Threading-zh) — 这条路径周围的内存闸与工作线程数
+- [PKG 格式](PKG-Format-zh) — 一条 `.tex` 条目在包里怎么定位
+- [测试与已知缺口](Testing-And-Known-Gaps-zh) — 覆盖这条链的往返测试

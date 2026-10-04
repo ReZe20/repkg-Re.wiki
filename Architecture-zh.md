@@ -94,15 +94,15 @@ NativeAOT 构建。**一棵命令树、一套测试、两个可执行程序** �
 `ExtractContext.Run` 按输入是文件还是目录分派（`RePKG_Re.Cli/Command/ExtractContext.cs:99-110`），
 解析条目表（`PackageReader.ReadFrom`，`--lazy` 下是 `ExtractContext.ParsePkgEntriesTable`，
 `:251-275`），每条条目过滤两次（解析前按扩展名/路径，转换后按输出扩展名），`.tex` 条目走
-`TexReader.Default` → `TexToImageConverter`（[纹理解码](Texture-Decoding)）。
+`TexReader.Default` → `TexToImageConverter`（[纹理解码](Texture-Decoding-zh)）。
 
 **`batch --manifest m.json`** — `BatchManifest.Load` 解析并校验，`Batch.Action` 按 `mode` 选一个
 执行器，并向 stderr 报一行启动读数（`RePKG_Re.Cli/Command/Batch.cs:37-53`），随后由对应模式的
-runner 驱动这趟活（[批处理模式](Batch-Modes)、[批处理协议](Batch-Protocol)）。
+runner 驱动这趟活（[批处理模式](Batch-Modes-zh)、[批处理协议](Batch-Protocol-zh)）。
 
 **`mode: pack`** — 完全不读任何包：条目计划来自一次目录遍历
 （`RePKG_Re.Application/Package/LoosePackageBuilder.cs:180-215`），容器单遍写出、行之后再回填，
-不变式是 `header + Σ length == file size`（[PKG 格式](PKG-Format)、[Pack 模式](Pack-Mode)）。
+不变式是 `header + Σ length == file size`（[PKG 格式](PKG-Format-zh)、[Pack 模式](Pack-Mode-zh)）。
 
 ## 并发形状
 
@@ -115,7 +115,7 @@ runner 驱动这趟活（[批处理模式](Batch-Modes)、[批处理协议](Batc
   `RePKG_Re.Cli/Command/Batch.cs:56-60`）。
 
 内存闸只管 TEX 转换这部分工作，因为大额分配都在这里；纯字节拷贝只受工作线程数约束。细节、数字以及
-背后的各平台采样：[内存与线程](Memory-And-Threading)。
+背后的各平台采样：[内存与线程](Memory-And-Threading-zh)。
 
 ## 取消
 
@@ -145,7 +145,7 @@ runner 驱动这趟活（[批处理模式](Batch-Modes)、[批处理协议](Batc
   `RePKG_Re.Application/RePKG_Re.Application.csproj:8`,
   `RePKG_Re.Core/RePKG_Re.Core.csproj:7`），四个现在都是 `0.5.4`。`PublishAot`、`SelfContained`
   与 RID **不在**任何 csproj 里 —— 它们来自 AOT 发布配置与 CI 任务
-  （[构建、CI 与发布](Build-CI-And-Release)）。
+  （[构建、CI 与发布](Build-CI-And-Release-zh)）。
 - **`Core` 不能用反射校验任何东西。** 枚举合法性是手写的 switch，并配一条注释写明原因：反射数据会
   在原生构建里被裁掉（`RePKG_Re.Core/Texture/Helpers/EnumExtensions.cs:5`）。
 - **有些注释描述的是本仓库早已不再瞄准的框架。**
@@ -158,8 +158,8 @@ runner 驱动这趟活（[批处理模式](Batch-Modes)、[批处理协议](Batc
 
 ## 相关页面
 
-- [CLI 参考](CLI-Reference) — 每个选项，以及每条命令返回什么
-- [批处理协议](Batch-Protocol) — 机器可读的契约
-- [批处理模式](Batch-Modes) — 分派表与各模式执行器
-- [PKG 格式](PKG-Format) / [TEX 格式](TEX-Format) — 字节级的规格
-- [测试与已知缺口](Testing-And-Known-Gaps)
+- [CLI 参考](CLI-Reference-zh) — 每个选项，以及每条命令返回什么
+- [批处理协议](Batch-Protocol-zh) — 机器可读的契约
+- [批处理模式](Batch-Modes-zh) — 分派表与各模式执行器
+- [PKG 格式](PKG-Format-zh) / [TEX 格式](TEX-Format-zh) — 字节级的规格
+- [测试与已知缺口](Testing-And-Known-Gaps-zh)

@@ -273,8 +273,8 @@ LZW 编码（`RePKG_Re.Application/Texture/TexToImageConverter.cs:199-211`）。
 
 ## 相关页面
 
-* [架构](Architecture) — 哪个工程持有闸与那些执行器
-* [CLI 参考](CLI-Reference) — `--threads` 与批处理的那些选项
-* [批处理模式](Batch-Modes) — 每个模式做什么，以及它自己的并发形状
-* [纹理解码](Texture-Decoding) — 逐纹理的那份内存实际花在哪里
-* [构建、CI 与发布](Build-CI-And-Release) — 断言这些读数的 CI 任务
+* [架构](Architecture-zh) — 哪个工程持有闸与那些执行器
+* [CLI 参考](CLI-Reference-zh) — `--threads` 与批处理的那些选项
+* [批处理模式](Batch-Modes-zh) — 每个模式做什么，以及它自己的并发形状
+* [纹理解码](Texture-Decoding-zh) — 逐纹理的那份内存实际花在哪里
+* [构建、CI 与发布](Build-CI-And-Release-zh) — 断言这些读数的 CI 任务

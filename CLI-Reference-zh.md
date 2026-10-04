@@ -67,7 +67,7 @@
 | `--manifest` | `-m` | `Option<string>`, `Required = true` | — | `<FILE>` |
 | `--threads` | `-t` | `Opt<int>` | `0` | `<N>` |
 
-`--manifest` 是整棵命令树里唯一必填的选项；帮助把它渲染成 `-m, --manifest <FILE> (REQUIRED)`。它的描述指向 “README, section batch”（RePKG_Re.Cli/Cli/CliBuilder.cs:247）；清单结构实际在 README 的 `#### Manifest schema` 这一节下面，而权威的描述是[批处理协议](Batch-Protocol)。
+`--manifest` 是整棵命令树里唯一必填的选项；帮助把它渲染成 `-m, --manifest <FILE> (REQUIRED)`。它的描述指向 “README, section batch”（RePKG_Re.Cli/Cli/CliBuilder.cs:247）；清单结构实际在 README 的 `#### Manifest schema` 这一节下面，而权威的描述是[批处理协议](Batch-Protocol-zh)。
 
 `--threads 0` 不是“每个核心一个线程”的意思。解析顺序是：命令行 `> 0` 就用命令行，否则 `manifest.threads` `> 0` 就用它，再否则用物理核心数（RePKG_Re.Cli/Command/Batch.cs:39-47）。帮助文字已经改成正是这个意思，而代码注释记下原来的写法（“0 = CPU core count”）与实现不符（RePKG_Re.Cli/Cli/CliBuilder.cs:252-255）。最终选中的来源会在那行 gate 里回显到 stderr 上（RePKG_Re.Cli/Command/Batch.cs:51-53）。
 
@@ -110,13 +110,13 @@
 
 1. `Console.OutputEncoding = Encoding.UTF8`（:22）。不这么做的话，被重定向的输出会按系统 ANSI 代码页写出（中文 Windows 上是 GBK），非 ASCII 的条目名传到父进程时就成乱码（恶魔 → 榄旂帇）。`Batch.Action` 在批处理路径上又设了一遍（:34-35）。
 2. `CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture`（:28）。原因记在 :23-27：System.CommandLine 自带 `zh-Hans` 附属资源，并按 UI 语言挑选它那些框架界面文字，而本仓库里每条命令和每个选项的描述都是手写的英文。放任不管会得到中英混排的画面、随机器显示语言变化的输出，以及中文一侧的标点毛病（`未提供必需的命令。.` 里句号重复，`未识别命令或参数"'x'".` 里引号不配对）。只动了 `CurrentUICulture`，所以数字格式化不受影响。
-3. `Console.CancelKeyPress += Cancel`（:29）。处理器置起 `RepkgCli.Closing`，返回 `e.Cancel = true` —— 把默认的终止动作吞掉 —— 然后打印 `Terminating...`（RePKG_Re.Cli/RepkgCli.cs:37-42）。`Closing` 的作用见[批处理协议](Batch-Protocol)。
+3. `Console.CancelKeyPress += Cancel`（:29）。处理器置起 `RepkgCli.Closing`，返回 `e.Cancel = true` —— 把默认的终止动作吞掉 —— 然后打印 `Terminating...`（RePKG_Re.Cli/RepkgCli.cs:37-42）。`Closing` 的作用见[批处理协议](Batch-Protocol-zh)。
 
 注意这里的固定语言只作用于 SDK 自带的字符串。`ParseDxt` 自己的报错就是刻意写成中文的（RePKG_Re.Cli/Command/Pack.cs:70），所以调用方要匹配的是退出码，不是报错文本。
 
 ## 退出码
 
-设计要点：条目级和壁纸级的失败都以事件上报，从不改动退出码。退出码只承载参数级的错误。对调用方造成的后果写在[批处理协议](Batch-Protocol)里 —— 退出码 0 不是成功信号。
+设计要点：条目级和壁纸级的失败都以事件上报，从不改动退出码。退出码只承载参数级的错误。对调用方造成的后果写在[批处理协议](Batch-Protocol-zh)里 —— 退出码 0 不是成功信号。
 
 ### extract
 
@@ -173,7 +173,7 @@
 
 ## README 与代码不一致之处
 
-- README.md:104 声称 “stdout carries nothing but those events”。这句话只对 gate 那一行成立。在 `mode: extract` 里，事件与 `* Extracting: <path>` 行交错出现（RePKG_Re.Cli/Command/ExtractContext.cs:572）；mpkg 还会往 stdout 上加 `* mpkg <src> → <target> …` 和逐文件的着色器改写行（RePKG_Re.Cli/Command/MpkgRunner.cs:378-386）；pkg 和 pack 同样会打摘要行（RePKG_Re.Cli/Command/PkgRunner.cs:115, :137-140）；inspect 在它的事件旁边打一份给人看的读数（RePKG_Re.Cli/Command/InspectRunner.cs:119-124）。调用方必须过滤，规则在[批处理协议](Batch-Protocol)里。
+- README.md:104 声称 “stdout carries nothing but those events”。这句话只对 gate 那一行成立。在 `mode: extract` 里，事件与 `* Extracting: <path>` 行交错出现（RePKG_Re.Cli/Command/ExtractContext.cs:572）；mpkg 还会往 stdout 上加 `* mpkg <src> → <target> …` 和逐文件的着色器改写行（RePKG_Re.Cli/Command/MpkgRunner.cs:378-386）；pkg 和 pack 同样会打摘要行（RePKG_Re.Cli/Command/PkgRunner.cs:115, :137-140）；inspect 在它的事件旁边打一份给人看的读数（RePKG_Re.Cli/Command/InspectRunner.cs:119-124）。调用方必须过滤，规则在[批处理协议](Batch-Protocol-zh)里。
 - README.md:87 说 info 的失败文件是 “named on stderr / reported inline”。三处参数级错误确实走 stderr（RePKG_Re.Cli/Command/Info.cs:51, :59, :83）；真正抬高退出码的那些逐文件失败走 stdout（RePKG_Re.Cli/Command/Info.cs:122, :172, :230）。
 - README.md:40 列的是 `extract --help`、`info --help`、`batch --help`；`pack --help` 是存在的，而且内容完整。
 - `--dxt` 自己的帮助文字只列了 `dxt1, dxt3, dxt5`（RePKG_Re.Cli/Cli/CliBuilder.cs:56-59），而解析器也接受 `1`、`3`、`5`（RePKG_Re.Cli/Command/Pack.cs:66-68）。这一条 README 是对的（README.md:118）；不完整的是那条帮助字符串。
@@ -182,8 +182,8 @@
 
 ## 相关页面
 
-- [批处理协议](Batch-Protocol)
-- [批处理模式](Batch-Modes)
-- [Pack 模式](Pack-Mode)
-- [内存与线程](Memory-And-Threading)
-- [架构](Architecture)
+- [批处理协议](Batch-Protocol-zh)
+- [批处理模式](Batch-Modes-zh)
+- [Pack 模式](Pack-Mode-zh)
+- [内存与线程](Memory-And-Threading-zh)
+- [架构](Architecture-zh)

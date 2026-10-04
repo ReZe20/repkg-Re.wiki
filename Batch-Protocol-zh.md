@@ -4,7 +4,7 @@
 
 这一页把 `batch` 规格成一份机器对机器的契约：它接受什么样的清单、它发出什么样的 JSON，以及调用方能从这个进程推断出什么、不能推断出什么。它是写给拉起 `RePKG_Re.exe batch --manifest …` 或 `WE_Tool.exe --repkg batch …` 的那个父进程的，所以字段类型、默认值和发射点都给全了，即便是那些看起来显然的部分。
 
-先讲一条经验法则：**不要把退出码当成功判据。** 关于某一张壁纸或某一个条目的错误会让退出码停在 0，只出现在事件流里（[退出码](CLI-Reference)）。
+先讲一条经验法则：**不要把退出码当成功判据。** 关于某一张壁纸或某一个条目的错误会让退出码停在 0，只出现在事件流里（[退出码](CLI-Reference-zh)）。
 
 ## 清单模型
 
@@ -222,7 +222,7 @@ extract 模式的批处理跑一条全局条目队列、N 个工作线程（RePK
 - 每张壁纸的条目先在本地收集，直到它的 `total` 已知、它的状态登记好、它的 `start` 已发出，才发布出去，所以工作线程绝不会收到一条状态还不存在的项（RePKG_Re.Cli/Command/Batch.cs:163-167, :236-245）。
 - 需要转换 TEX 的条目在处理之前向内存闸要一个估算；原样复制只靠工作线程上限（RePKG_Re.Cli/Command/Batch.cs:268-289）。在每张壁纸的边界上，这一轮会试着压缩 LOH、回收两次、裁剪工作集，并节流到每 5 秒一次尝试，好让一批小壁纸不必为此付账（RePKG_Re.Cli/Command/Batch.cs:328-353）。
 
-打包那几种模式是另一种形状：`MpkgRunner` 把条目的产出铺给上限 16 个工作线程，因为每个线程都可能握着一份 ~250 MB 的在制载荷，而写入被串行化（RePKG_Re.Cli/Command/MpkgRunner.cs:29-33, :47-54）；所有 stdout 写入都过一把锁，因为 `Console.WriteLine` 保证一行不会被交错，却不保证属于同一行的两次写入待在一起（RePKG_Re.Cli/Command/MpkgRunner.cs:35-40, :518-524）。`pkg` 和 `pack` 把壁纸级并发封在 2，而 `inspect` 原样用调用方给的线程数，因为它什么都不写（RePKG_Re.Cli/Command/PkgRunner.cs:21, RePKG_Re.Cli/Command/Pack.cs:134-151, RePKG_Re.Cli/Command/Batch.cs:84-89）。细节见[内存与线程](Memory-And-Threading)。
+打包那几种模式是另一种形状：`MpkgRunner` 把条目的产出铺给上限 16 个工作线程，因为每个线程都可能握着一份 ~250 MB 的在制载荷，而写入被串行化（RePKG_Re.Cli/Command/MpkgRunner.cs:29-33, :47-54）；所有 stdout 写入都过一把锁，因为 `Console.WriteLine` 保证一行不会被交错，却不保证属于同一行的两次写入待在一起（RePKG_Re.Cli/Command/MpkgRunner.cs:35-40, :518-524）。`pkg` 和 `pack` 把壁纸级并发封在 2，而 `inspect` 原样用调用方给的线程数，因为它什么都不写（RePKG_Re.Cli/Command/PkgRunner.cs:21, RePKG_Re.Cli/Command/Pack.cs:134-151, RePKG_Re.Cli/Command/Batch.cs:84-89）。细节见[内存与线程](Memory-And-Threading-zh)。
 
 ## 取消
 
@@ -251,8 +251,8 @@ extract 模式的批处理跑一条全局条目队列、N 个工作线程（RePK
 
 ## 相关页面
 
-- [CLI 参考](CLI-Reference)
-- [批处理模式](Batch-Modes)
-- [MPKG 往返](MPKG-Round-Trip)
-- [Pack 模式](Pack-Mode)
-- [内存与线程](Memory-And-Threading)
+- [CLI 参考](CLI-Reference-zh)
+- [批处理模式](Batch-Modes-zh)
+- [MPKG 往返](MPKG-Round-Trip-zh)
+- [Pack 模式](Pack-Mode-zh)
+- [内存与线程](Memory-And-Threading-zh)

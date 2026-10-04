@@ -4,7 +4,7 @@
 
 这一页讲的是解决方案的组成、五个 NativeAOT 二进制是怎么产出的、两个 GitHub Actions
 workflow 各自做什么、断言什么，以及一次发布由哪些步骤组成。每条命令做什么，这一页不重复；
-见 [CLI 参考](CLI-Reference)。
+见 [CLI 参考](CLI-Reference-zh)。
 
 ## 工程
 
@@ -180,7 +180,7 @@ macOS 的内存采样报出了非零的 `avail=…MB (sysctl+mach)`。得出这�
 | `build-test-macos`（CI） | `sysctl+mach` 那条模式 | `.github/workflows/ci.yml:188` |
 
 Linux 那条模式接受三种来源，因为在那边 `/proc/meminfo`、`sysinfo(3)` 回落和
-cgroup 限额都是正当的答复（见[内存与线程](Memory-And-Threading)）；另外两个平台各自只有一个
+cgroup 限额都是正当的答复（见[内存与线程](Memory-And-Threading-zh)）；另外两个平台各自只有一个
 可接受的来源，所以模式放宽一点，一次降级读数就会
 蒙混过关。
 
@@ -263,7 +263,7 @@ grep -qE 'avail=[1-9][0-9]*MB \(' gate-probe.log
 
 ## 相关页面
 
-* [内存与线程](Memory-And-Threading) — gate 行是什么意思，以及 CI 为什么要断言一个数字
-* [首页](Home) — 仓库总览与产物位置
-* [架构](Architecture) — 每个工程里有什么
-* [测试与已知缺口](Testing-And-Known-Gaps) — 那个测试 job 实际跑的是什么
+* [内存与线程](Memory-And-Threading-zh) — gate 行是什么意思，以及 CI 为什么要断言一个数字
+* [首页](Home-zh) — 仓库总览与产物位置
+* [架构](Architecture-zh) — 每个工程里有什么
+* [测试与已知缺口](Testing-And-Known-Gaps-zh) — 那个测试 job 实际跑的是什么

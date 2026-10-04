@@ -90,7 +90,7 @@ Wallpaper Engine 包的字节布局，按本仓库读写它的样子记录。除
 `batch` 都走它（`RePKG_Re.Cli/Command/Batch.cs:217`），`extract --lazy` 也走它
 （`ExtractContext.cs:377`）—— 而它把 `pathLen` 直接喂给 `ReadBytes`，既不做负值检查也不做上限
 （`RePKG_Re.Cli/Command/ExtractContext.cs:262-263`）。所以上面那道保护只覆盖不带 `--lazy` 的
-`extract`，不覆盖批处理与惰性路径。见[测试与已知缺口](Testing-And-Known-Gaps)。
+`extract`，不覆盖批处理与惰性路径。见[测试与已知缺口](Testing-And-Known-Gaps-zh)。
 
 ## 两条读路径，两种 `dataStart` 含义
 
@@ -126,7 +126,7 @@ Wallpaper Engine 包的字节布局，按本仓库读写它的样子记录。除
 
 偏移与长度都是 int32，且每条条目的偏移是此前所有载荷长度的累加值（`PackageWriter.cs:28-49`,
 `LoosePackageBuilder.cs:143-165`）。因此单个包的载荷不可能超过 2 GiB。这是容器的性质，不是本
-工具的性质；它与内存闸给解包设的 4 GiB 在途上限也是两回事（见[内存与线程](Memory-And-Threading)）。
+工具的性质；它与内存闸给解包设的 4 GiB 在途上限也是两回事（见[内存与线程](Memory-And-Threading-zh)）。
 
 ## 条目内容语义
 
@@ -137,15 +137,15 @@ Wallpaper Engine 包的字节布局，按本仓库读写它的样子记录。除
   （`RePKG_Re.Core/Package/Enums/EntryType.cs:3-7`），分类器把小写化的 `.tex` 映射为
   `EntryType.Tex`，其余一切 —— 包括无扩展名 —— 映射为 `Binary`
   （`RePKG_Re.Core/Package/PackageEntryTypeGetter.cs:8-23`）。
-- 一条 `.tex` 条目本身又是一个容器，有自己的 magic 链。见 [TEX 格式](TEX-Format)。
+- 一条 `.tex` 条目本身又是一个容器，有自己的 magic 链。见 [TEX 格式](TEX-Format-zh)。
 - 真实包里既没有 `project.json` 也没有预览图，`png`/`jpg` 条目更是一条都没有；279 个包里观察到
   的扩展名集合是 `json tex frag vert mdl mp3 ttf otf wav ogg flac ttc gif`（`README.md:196-199`，
-  维护者普查）。工程目录打包器的那套包含/排除规则就是围绕它建的（[Pack 模式](Pack-Mode)）。
+  维护者普查）。工程目录打包器的那套包含/排除规则就是围绕它建的（[Pack 模式](Pack-Mode-zh)）。
 
 ## 相关页面
 
-- [TEX 格式](TEX-Format) —— 嵌在 `.tex` 条目里的那层容器
-- [纹理解码](Texture-Decoding) / [纹理编码](Texture-Encoding) —— 像素的进与出
-- [Pack 模式](Pack-Mode) —— 从工程目录构造出这个容器
-- [MPKG 往返](MPKG-Round-Trip) —— 同一个容器在两个方向上
-- [批处理协议](Batch-Protocol) —— 架在它上面的机器可读接口
+- [TEX 格式](TEX-Format-zh) —— 嵌在 `.tex` 条目里的那层容器
+- [纹理解码](Texture-Decoding-zh) / [纹理编码](Texture-Encoding-zh) —— 像素的进与出
+- [Pack 模式](Pack-Mode-zh) —— 从工程目录构造出这个容器
+- [MPKG 往返](MPKG-Round-Trip-zh) —— 同一个容器在两个方向上
+- [批处理协议](Batch-Protocol-zh) —— 架在它上面的机器可读接口

@@ -159,8 +159,8 @@ CLI 命令与清单驱动的是同一个选项对象，所以两者不可能各�
 
 ## 相关页面
 
-- [首页](Home)
-- [MPKG 往返](MPKG-Round-Trip)
-- [PKG 格式](PKG-Format)
-- [TEX 格式](TEX-Format)
-- [CLI 参考](CLI-Reference)
+- [首页](Home-zh)
+- [MPKG 往返](MPKG-Round-Trip-zh)
+- [PKG 格式](PKG-Format-zh)
+- [TEX 格式](TEX-Format-zh)
+- [CLI 参考](CLI-Reference-zh)

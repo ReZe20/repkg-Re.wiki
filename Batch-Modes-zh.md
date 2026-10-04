@@ -3,7 +3,7 @@
 [English](Batch-Modes) | **简体中文**
 
 `batch` 读一份 JSON 清单，对一串壁纸跑五个模式中的一个。这一页是地图：模式在哪里分发、每个模式接受什么输入、产出什么输出、各自驱动哪个执行器和哪个 Application 类、以及各自怎么定自己的并发规模。
-逐模式的行为在别处 —— `mpkg` 和 `pkg` 见 [MPKG 往返](MPKG-Round-Trip)，`pack` 见 [Pack 模式](Pack-Mode)。清单的键见[批处理协议](Batch-Protocol)。
+逐模式的行为在别处 —— `mpkg` 和 `pkg` 见 [MPKG 往返](MPKG-Round-Trip-zh)，`pack` 见 [Pack 模式](Pack-Mode-zh)。清单的键见[批处理协议](Batch-Protocol-zh)。
 
 ## 分发
 
@@ -95,7 +95,7 @@ mpkg 分支那处的注释把这道划分直说了（`RePKG_Re.Cli/Command/Batch
 
 有两种行为属于这一层，而不是各模式各一份。`mpkgNoDematerialize` 不是与别人平级的开关：它被置起时，`reduction`、`etc2` 和 `shrinkDx` 在 `ToMobileOptions` 内部就规范化成 `1` / `false` / `false`，因为逐字节照搬不给它们留下可作用的对象；注释解释了这几个标志若平级，清单就能写出“4× + fmt5 + 全部照搬”—— 四个开关全开、一个都不生效（`RePKG_Re.Cli/Command/BatchManifest.cs:309-321`）。再有一条，壁纸级覆盖（`wallpapers[].options`）只对 `mpkg` 存在（`RePKG_Re.Cli/Command/BatchManifest.cs:404-408`），这就是 `mode:pack` 没有条目级档位的原因。
 
-键的语义与完整键表归[批处理协议](Batch-Protocol)那一页。
+键的语义与完整键表归[批处理协议](Batch-Protocol-zh)那一页。
 
 ## pack 既是命令也是模式
 
@@ -123,8 +123,8 @@ mpkg 分支那处的注释把这道划分直说了（`RePKG_Re.Cli/Command/Batch
 
 ## 相关页面
 
-- [批处理协议](Batch-Protocol) —— 每个模式各自的清单键全集
-- [MPKG 往返](MPKG-Round-Trip) —— `mpkg` 和 `pkg` 到底对一个包做了什么
-- [Pack 模式](Pack-Mode) —— `pack` 管线从头到尾
-- [内存与线程](Memory-And-Threading) —— 内存闸与管线的那三道闸
-- [架构](Architecture) —— 这四个项目如何分工这些职责
+- [批处理协议](Batch-Protocol-zh) —— 每个模式各自的清单键全集
+- [MPKG 往返](MPKG-Round-Trip-zh) —— `mpkg` 和 `pkg` 到底对一个包做了什么
+- [Pack 模式](Pack-Mode-zh) —— `pack` 管线从头到尾
+- [内存与线程](Memory-And-Threading-zh) —— 内存闸与管线的那三道闸
+- [架构](Architecture-zh) —— 这四个项目如何分工这些职责

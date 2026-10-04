@@ -3,7 +3,7 @@
 [English](Texture-Encoding) | **简体中文**
 
 这一页讲 `.tex` 的写侧：一张位图、一个编码好的图像文件，或一个 GIF 源 → 一个 TEX 容器的字节。它讲哪个组件拥有哪个决定、每个写出器必须守住哪些不变式，以及这个版本里真实存在的能力缺口。
-字段级的字节布局在 [TEX 格式](TEX-Format) 里，这一页不重复它们。
+字段级的字节布局在 [TEX 格式](TEX-Format-zh) 里，这一页不重复它们。
 
 ## TexWriter：只做校验与编排
 
@@ -30,7 +30,7 @@
 | V2 / V3 | 宽、高、LZ4 标志、`DecompressedBytesCount`、载荷（`:41-54`） |
 | V4 | `1`、`2`、空的 `conditionJson`、`1`，然后是 V2/V3 那些字段（`:61-78`） |
 
-只有 `TEXB0004` + `FIF_MP4` 才会走到 V4，因为读侧把其他每一个 `TEXB0004` 都降级成了 `Version3`（`RePKG_Re.Application/Texture/TexImageContainerReader.cs:69-73`）；写出器的注释写明了这个不对称（`RePKG_Re.Application/Texture/Writer/TexImageWriter.cs:91-93`）。V4 开头那四个参数没有官方文档。方法注释记录了它们的值是怎么确定下来的：读侧在每一个真实的官方包里都观察到 `1 / 2 / "" / 1`，而另一份独立实现对着官方样例逐字节复刻出了同一套布局（`:56-60`）。它们的*含义*仍未确认 —— 见 [纹理解码](Texture-Decoding) 里读侧那条 FIXME。
+只有 `TEXB0004` + `FIF_MP4` 才会走到 V4，因为读侧把其他每一个 `TEXB0004` 都降级成了 `Version3`（`RePKG_Re.Application/Texture/TexImageContainerReader.cs:69-73`）；写出器的注释写明了这个不对称（`RePKG_Re.Application/Texture/Writer/TexImageWriter.cs:91-93`）。V4 开头那四个参数没有官方文档。方法注释记录了它们的值是怎么确定下来的：读侧在每一个真实的官方包里都观察到 `1 / 2 / "" / 1`，而另一份独立实现对着官方样例逐字节复刻出了同一套布局（`:56-60`）。它们的*含义*仍未确认 —— 见 [纹理解码](Texture-Decoding-zh) 里读侧那条 FIXME。
 
 载荷长度从不作为参数传进来。每个写出器都从 mipmap 提供的那条流上取它 —— `writer.Write((int) stream.Length)` —— 并在把流拷进基础流之前调用 `writer.Flush()`（`:33-38`、`:48-53`、`:72-77`）。这次 flush 是必需的，因为 `BinaryWriter` 有缓冲，所以不 flush 就先写长度再写字节，会把这两者的顺序颠倒。接口暴露的是 `GetBytesStream()` 而不是字节数组（`RePKG_Re.Core/Texture/Interfaces/Data/ITexMipmap.cs:14`），这就是长度被量出来而不是被声明出来的原因。
 
@@ -136,12 +136,12 @@ if (codeSize < 12 && nextCode > maxCode + 1)
 
 `LoosePackageBuilder` 在写条目表时记下每一行的位置，数据追加完之后回填偏移与长度，然后把文件截到 `dataStart + offset`，并断言截出来的长度仍等于那个值（`RePKG_Re.Application/Package/LoosePackageBuilder.cs:130-174`；检查本身是 `:171-174`）。它也拒绝写出一张数据区起点超出 `int32` 寻址的条目表（`:139-141`），并拒绝构造一个空的计划（`:120-121`）。
 
-读侧没有对应的一处。`PackageReader` 相信声明的名字长度、偏移与条目长度，而 `ReadBytes` 在流末返回一个短数组，什么也不抛（`RePKG_Re.Application/Package/PackageReader.cs:36-61`）。所以这条不变式是单向的：它只对由本仓库写出的文件被证明过。对来自外部或被截断的包，[纹理解码](Texture-Decoding) 列的是 TEX 这一层真正强制的那些上限 —— 图像数、mipmap 数，以及载荷长度对 250 MB 上限和流末两头的比对。
+读侧没有对应的一处。`PackageReader` 相信声明的名字长度、偏移与条目长度，而 `ReadBytes` 在流末返回一个短数组，什么也不抛（`RePKG_Re.Application/Package/PackageReader.cs:36-61`）。所以这条不变式是单向的：它只对由本仓库写出的文件被证明过。对来自外部或被截断的包，[纹理解码](Texture-Decoding-zh) 列的是 TEX 这一层真正强制的那些上限 —— 图像数、mipmap 数，以及载荷长度对 250 MB 上限和流末两头的比对。
 
 ## 相关页面
 
-- [纹理解码](Texture-Decoding) — 读侧，以及这些写出器必须满足的往返契约
-- [TEX 格式](TEX-Format) — 字段级的字节布局
-- [打包模式](Pack-Mode) — `pack` 在两个 TEX 构造器之间做选择的地方
-- [MPKG 往返](MPKG-Round-Trip) — 消费 `Etc2Encoder` 的那个物化器
-- [测试与已知缺口](Testing-And-Known-Gaps) — 往返覆盖，以及上面那些已知缺口
+- [纹理解码](Texture-Decoding-zh) — 读侧，以及这些写出器必须满足的往返契约
+- [TEX 格式](TEX-Format-zh) — 字段级的字节布局
+- [打包模式](Pack-Mode-zh) — `pack` 在两个 TEX 构造器之间做选择的地方
+- [MPKG 往返](MPKG-Round-Trip-zh) — 消费 `Etc2Encoder` 的那个物化器
+- [测试与已知缺口](Testing-And-Known-Gaps-zh) — 往返覆盖，以及上面那些已知缺口

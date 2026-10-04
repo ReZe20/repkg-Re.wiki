@@ -3,7 +3,7 @@
 [English](TEX-Format) | **简体中文**
 
 `.tex` 容器：Wallpaper Engine 为每张纹理写出什么，以及本仓库能读出什么、能复刻什么。一个
-`.tex` 要么是包里的一个散文件（[PKG 格式](PKG-Format)），要么是解包之后落在磁盘上的一个文件；
+`.tex` 要么是包里的一个散文件（[PKG 格式](PKG-Format-zh)），要么是解包之后落在磁盘上的一个文件；
 字节布局是一样的。
 
 下面每一条都是从本仓库的解析器与写出器上读出来的。哪个字段的含义没有确定，那里就会写明 —— 这份
@@ -43,7 +43,7 @@
 | 7 | `UnkInt0` | uint32 | 含义未明，见[含义未明的字段](#含义未明的字段) |
 
 有两对宽/高，而且两对都被用到。当某个 mipmap 大于 `ImageWidth`/`ImageHeight` 这个框时，转换器
-会按头部尺寸裁剪 —— 正是这次裁剪让这两对值不算冗余（[纹理解码](Texture-Decoding)）。
+会按头部尺寸裁剪 —— 正是这次裁剪让这两对值不算冗余（[纹理解码](Texture-Decoding-zh)）。
 
 ### `TexFlags`
 
@@ -120,9 +120,9 @@ mipmap 格式来自图像格式；否则来自头部的 `TexFormat`。
 
 由此产生的、在代码库里到处都能碰到的后果：
 
-- 移动端只读原始像素，所以直通 blob 在进入 `.mpkg` 之前必须先解码（[MPKG 往返](MPKG-Round-Trip)）。
+- 移动端只读原始像素，所以直通 blob 在进入 `.mpkg` 之前必须先解码（[MPKG 往返](MPKG-Round-Trip-zh)）。
 - 直通 blob 要再写出去不需要重新编码，这就是 `PassthroughTexBuilder` 存在的原因
-  （[纹理编码](Texture-Encoding)）。
+  （[纹理编码](Texture-Encoding-zh)）。
 - ETC2 纹理*不是*直通 blob（`FIF_UNKNOWN` + `TexFormat.ETC2_RGBA8`），尽管它的载荷是压缩过的。
 
 ## mipmap 记录
@@ -205,7 +205,7 @@ DXT 每像素花的字节比原始 RGBA8 少：解码器对 DXT1 每个 4×4 块
 然后交回 `width * height * 4` 字节（`RePKG_Re.Application/Texture/Helpers/DXT.cs:196-200`）。这个
 不对称就是"缩小一张 DXT 纹理"可能让包*变大*的全部原因 —— 缩放那条路交出的是 4 字节/像素的 RGBA8，
 所以即便 2× 缩小把像素只剩 1/4，一张 DXT1 源图出来仍约为进去时的两倍。
-[MPKG 往返](MPKG-Round-Trip) 里有控制这一条的那个选项。
+[MPKG 往返](MPKG-Round-Trip-zh) 里有控制这一条的那个选项。
 
 驱动行为的三个谓词，以及它们依赖的取值区间：
 
@@ -231,11 +231,11 @@ j2k, jp2, pfm, pict, raw — 外加给 `VideoMp4` 的 `mp4`，其余任何成员
 - `TEXB0003` 为什么作为一个独立形态存在、又是在哪里被产出的：本仓库里没有任何地方刻意发出它。
 - **这里没有 ETC2 解码器。** 它能被搬运、被写出，但不能被转成图片（`MipmapFormat.cs:42-46`，
   而 `TexMipmapDecompressor.cs:23-37` 那个 switch 里没有 ETC2 分支）。凡是产出 ETC2 像素的代码都
-  在移动端那条路上（[纹理编码](Texture-Encoding)）。
+  在移动端那条路上（[纹理编码](Texture-Encoding-zh)）。
 
 ## 相关页面
 
-- [纹理解码](Texture-Decoding) — 载荷字节到像素：LZ4、DXT、RG88、GIF、视频
-- [纹理编码](Texture-Encoding) — 那些写出器，以及本工具发出的形态
-- [PKG 格式](PKG-Format) — `.tex` 条目住在其中的那层容器
-- [MPKG 往返](MPKG-Round-Trip) — 逐条目的物化/反物化判定
+- [纹理解码](Texture-Decoding-zh) — 载荷字节到像素：LZ4、DXT、RG88、GIF、视频
+- [纹理编码](Texture-Encoding-zh) — 那些写出器，以及本工具发出的形态
+- [PKG 格式](PKG-Format-zh) — `.tex` 条目住在其中的那层容器
+- [MPKG 往返](MPKG-Round-Trip-zh) — 逐条目的物化/反物化判定
