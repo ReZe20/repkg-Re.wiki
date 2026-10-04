@@ -89,6 +89,15 @@ Not validated:
   downstream, when the next `ReadStringI32Size` runs off into garbage and trips the checks above.
 - The size invariant below is not checked on read.
 
+The 1024-byte path cap is enforced on the eager path only. The lazy parser
+(`RePKG_Re.Cli/Command/ExtractContext.cs:251-275`) is a second, independent implementation of
+the same table read — every `batch` run goes through it (`RePKG_Re.Cli/Command/Batch.cs:217`),
+as does `extract --lazy` (`ExtractContext.cs:377`) — and it takes `pathLen` straight into
+`ReadBytes` with neither a negative check nor a cap
+(`RePKG_Re.Cli/Command/ExtractContext.cs:262-263`). So the guard above protects `extract`
+without `--lazy`, and not the batch or lazy paths. See
+[Testing and known gaps](Testing-And-Known-Gaps).
+
 Renaming an `.mpkg` to `.pkg` and running `extract` on it is therefore not a bug in the
 reader; it is the direct consequence of a reader that does not discriminate by magic.
 

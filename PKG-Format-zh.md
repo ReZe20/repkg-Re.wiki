@@ -85,6 +85,13 @@ Wallpaper Engine 包的字节布局，按本仓库读写它的样子记录。除
 因此把一个 `.mpkg` 改名成 `.pkg` 再对它跑 `extract`，不是读侧的 bug；它就是一个不按 magic 区别
 对待的读侧的直接后果。
 
+那条 1024 字节的路径上限只在急切路径上生效。惰性解析函数
+（`RePKG_Re.Cli/Command/ExtractContext.cs:251-275`）是同一张表读取的第二份独立实现 —— 每一次
+`batch` 都走它（`RePKG_Re.Cli/Command/Batch.cs:217`），`extract --lazy` 也走它
+（`ExtractContext.cs:377`）—— 而它把 `pathLen` 直接喂给 `ReadBytes`，既不做负值检查也不做上限
+（`RePKG_Re.Cli/Command/ExtractContext.cs:262-263`）。所以上面那道保护只覆盖不带 `--lazy` 的
+`extract`，不覆盖批处理与惰性路径。见[测试与已知缺口](Testing-And-Known-Gaps)。
+
 ## 两条读路径，两种 `dataStart` 含义
 
 | 路径 | `dataStart` 是 | 位置 |

@@ -167,6 +167,31 @@ run without it (`:252`). Therefore "an `osx-arm64` archive is on the release pag
 macOS memory sampling reported a non-zero `avail=…MB (sysctl+mach)` on that build. No separate check is needed
 to conclude that.
 
+The jobs that run a memory probe assert the same shape but a different **source name** inside the
+parenthesis, because that part is what says the platform's own sampler answered rather than a
+fallback:
+
+| Probe | Asserted pattern | Where |
+| --- | --- | --- |
+| `build-macos` (release) | `avail=[1-9][0-9]*MB \(sysctl\+mach\)` | `.github/workflows/release.yml:108` |
+| `build-linux-arm64` (release) | `avail=[1-9][0-9]*MB \((MemAvailable\|sysinfo\|cgroup)` | `.github/workflows/release.yml:172` |
+| `build-win-arm64` (release) | `avail=[1-9][0-9]*MB \(GlobalMemoryStatusEx\)`, via `Select-String` | `.github/workflows/release.yml:234` |
+| `build-test-linux-arm64` (CI) | the Linux pattern again | `.github/workflows/ci.yml:97` |
+| `build-test-macos` (CI) | the `sysctl+mach` pattern | `.github/workflows/ci.yml:188` |
+
+The Linux pattern accepts three sources because `/proc/meminfo`, the `sysinfo(3)` fallback and a
+cgroup limit are all legitimate answers there (see [Memory and threading](Memory-And-Threading));
+the other two platforms have exactly one acceptable source each, so a looser pattern would let a
+degraded read pass.
+
+Note the asymmetry: **`build-linux` (x64) and the aggregated `build` (win-x64) run no probe at
+all** — their smoke steps check the artifact size and `--help`
+(`.github/workflows/ci.yml:46-53` for linux-x64, `.github/workflows/release.yml:270-279` for win-x64) but
+never read the gate line. So the two architectures most people download are precisely the two where a silently
+degraded memory sampler would ship uncaught. That is an artifact of how the checks were added, not
+a policy: each probe arrived in the commit that introduced its platform — the macOS one in `6e5c4c5`
+and the two arm64 ones in `a6f7176` — and neither x64 job was retrofitted afterwards.
+
 The two arm64 jobs also assert their architecture independently of the profile name, because a fallback to an
 x64 toolchain yields a file with the same name: `file` must report `aarch64`
 (`.github/workflows/release.yml:160-162`), and for win-arm64 the PE header's `Machine` field must be `0xAA64`

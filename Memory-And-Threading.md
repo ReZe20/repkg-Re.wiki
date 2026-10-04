@@ -14,12 +14,11 @@ count instead.
 ## Gate budget
 
 The budget is recomputed per acquire attempt, not stored:
-`budget = min(available_physical_bytes * 0.7, 4 GiB)`. The ratio is the constructor default
+`budget = min(available_physical_bytes * 0.7, 4 GiB)`, where the ratio is the constructor default
 (`RePKG_Re.Cli/Helper/MemoryGate.cs:36`), the ceiling is `MaxGateBudget`
-(`RePKG_Re.Cli/Helper/MemoryGate.cs:24`), and the two are combined at
-`RePKG_Re.Cli/Helper/MemoryGate.cs:87`. The ratio is what conversion work may claim out of what the OS
-reports free; the rest is left to the process itself, the OS cache and other programs
-(`RePKG_Re.Cli/Helper/MemoryGate.cs:35`).
+(`RePKG_Re.Cli/Helper/MemoryGate.cs:24`) and the two are combined at `:87`. The ratio is what conversion work
+may claim out of what the OS reports free; the rest is left to the process itself, the OS cache and other
+programs (`RePKG_Re.Cli/Helper/MemoryGate.cs:35`).
 
 The class comment at `RePKG_Re.Cli/Helper/MemoryGate.cs:19-23` gives three reasons the proportional term
 alone is not enough: the cap bounds in-flight conversion buffers, measured at roughly 250-400 MB per 4K
@@ -28,12 +27,9 @@ budget is permanently undefended on a large-memory machine, since a 32 GB box yi
 the process can ever need; and without the cap, 16 or more concurrent conversions drive the process into the
 10 GB range.
 
-`README.md:31-33` records the same ceiling as the reason there is no 32-bit build: a 32-bit address space
-cannot honour a 4 GiB in-flight cap, so such a run would fail inside the decoder with
-`OutOfMemoryException` instead of backing off. One wording difference: the summary at
-`RePKG_Re.Cli/Helper/MemoryGate.cs:11` describes the budget as "available × ratio − in-flight", while the
-code compares the in-flight total against the budget (`RePKG_Re.Cli/Helper/MemoryGate.cs:87-89`) —
-equivalent in effect, and the code is what runs.
+`README.md:31-33` records the same ceiling as the reason there is no 32-bit build: a 32-bit address space cannot
+honour a 4 GiB in-flight cap, so such a run throws `OutOfMemoryException` inside the decoder instead of backing
+off.
 
 ## Sampling
 
@@ -42,7 +38,7 @@ equivalent in effect, and the code is what runs.
 | First sample | Taken synchronously inside `Start()`, so the budget is never 0 at worker start-up | `RePKG_Re.Cli/Helper/MemoryGate.cs:45-50` |
 | Background sampler | One `IsBackground` thread reading once per `pollIntervalMs`, default 500 ms | `RePKG_Re.Cli/Helper/MemoryGate.cs:36`, `:58-65` |
 | Failed read | Returns 0, treated as "no news": the previous reading is kept, not zeroed | `RePKG_Re.Cli/Helper/MemoryGate.cs:67-76` |
-| Stop | Flag plus a 1 s join grace | `RePKG_Re.Cli/Helper/MemoryGate.cs:52-56` |
+| Stop | Flag plus a 1 s join grace (`RePKG_Re.Cli/Helper/MemoryGate.cs:52-56`), called from a `finally` (`RePKG_Re.Cli/Command/Batch.cs:157-160`) | same |
 
 Keeping the last reading is deliberate (`RePKG_Re.Cli/Helper/MemoryGate.cs:70-73`): 0 is the agreed signal
 for "query failed", so a genuinely exhausted machine must not report 0 — which is why the cgroup path
@@ -83,8 +79,8 @@ soon as the entry is written (`RePKG_Re.Cli/Command/Batch.cs:306`).
 ## Where "available memory" comes from
 
 `RePKG_Re.Cli/Helper/SystemInfo.cs` is a facade over three partial files, dispatched by
-`OperatingSystem.IsWindows()` / `IsLinux()` / `IsMacOS()` at call time
-(`RePKG_Re.Cli/Helper/SystemInfo.cs:33-39`), not by `#if`.
+`OperatingSystem.IsWindows()` / `IsLinux()` / `IsMacOS()` at call time (`RePKG_Re.Cli/Helper/SystemInfo.cs:33-39`)
+rather than by `#if`.
 
 | Platform | Free memory | Working-set return | Source |
 | --- | --- | --- | --- |
@@ -138,10 +134,9 @@ the exit code" rule runs on the ARM jobs with a wider source alternation
 To make a zero self-explaining, every macOS failure path writes its locating information — the failing name,
 `rc`, `errno`, the reported length, or the exception type — into the source string instead of leaving it at
 `sysctl+mach` (`RePKG_Re.Cli/Helper/SystemInfo.MacOS.cs:122-149`, `:151-170`, rendered by `:174-175`), so the
-line reads `avail=0MB (sysctl+mach failed: …)`. Residual gap: a machine genuinely out of memory is clamped to 0
-with no failure marker (`RePKG_Re.Cli/Helper/SystemInfo.MacOS.cs:108-109`), leaving
-`avail=0MB (sysctl+mach)` ambiguous between "fully used" and "not measured".
-
+line reads `avail=0MB (sysctl+mach failed: …)`. A machine genuinely out of memory is clamped to 0 with no
+failure marker, which leaves `avail=0MB (sysctl+mach)` ambiguous between "fully used" and "not measured"
+(`RePKG_Re.Cli/Helper/SystemInfo.MacOS.cs:108-109`).
 ## cgroup limits
 
 `RePKG_Re.Cli/Helper/CgroupLimits.cs` parses files and makes no syscalls; both the mount root and the
@@ -181,12 +176,8 @@ re-measured in this page), per `RePKG_Re.Cli/Helper/ProcessorInfo.cs:8-14`.
 | Platform | Method | Fallback | Source |
 | --- | --- | --- | --- |
 | Windows | `GetLogicalProcessorInformation`, count `Relationship == RelationProcessorCore` | `Environment.ProcessorCount` | `RePKG_Re.Cli/Helper/ProcessorInfo.cs:74-107`, `:55-56` |
-| Linux | distinct `thread_siblings_list` roots under `/sys/devices/system/cpu/cpu[0-9]*/topology`, then the stricter of that and the cgroup CPU quota | `Environment.ProcessorCount` | `RePKG_Re.Cli/Helper/ProcessorInfo.cs:111-144`, `:34-45` |
+| Linux | distinct `thread_siblings_list` roots under `/sys/devices/system/cpu/cpu[0-9]*/topology`, then the stricter of that and the cgroup CPU quota — the quota is queried explicitly because sysfs lists the host's cores, and the runtime's own narrowing of `Environment.ProcessorCount` is not relied on | `Environment.ProcessorCount` | `RePKG_Re.Cli/Helper/ProcessorInfo.cs:111-144`, `:34-45`, `:9-11` |
 | macOS | none — no stable sysctl measure exists | `Environment.ProcessorCount` | `RePKG_Re.Cli/Helper/ProcessorInfo.cs:13`, `:52` |
-
-`Environment.ProcessorCount` narrows itself to the cgroup quota on Linux, but the code does not rely on that
-runtime behaviour (`RePKG_Re.Cli/Helper/ProcessorInfo.cs:9-11`) and queries the quota explicitly, because the
-sysfs topology directory lists the host's cores (`:36-38`).
 
 ## Worker count: precedence and per-runner caps
 
@@ -198,19 +189,17 @@ Resolution happens once, at `RePKG_Re.Cli/Command/Batch.cs:39-47`:
 | 2 | manifest `threads` | when `> 0` (`RePKG_Re.Cli/Command/BatchManifest.cs:75`) |
 | 3 | physical core count | both above are 0 |
 
-Both READMEs document this precedence correctly (`README.md:95-97`, `README.zh-CN.md:78`). A negative
-`--threads` behaves like `0` and falls through to the manifest; a negative manifest `threads` exits 1 at load
-time (`RePKG_Re.Cli/Command/BatchManifest.cs:198-202`). Each executor then caps the result again:
+Both READMEs state this precedence correctly (`README.md:95-97`, `README.zh-CN.md:78`); a negative `--threads`
+behaves like `0` and falls through to the manifest, while a negative manifest `threads` exits 1 at load time
+(`RePKG_Re.Cli/Command/BatchManifest.cs:198-202`). Each executor then caps the result again:
 
 | Mode | Executor | Cap | Reason in source | Source |
 | --- | --- | --- | --- | --- |
 | extract | `BatchRunner` | none beyond `Math.Max(1, threads)` | memory is bounded by the gate plus the worker count | `RePKG_Re.Cli/Command/Batch.cs:115`, `RePKG_Re.Cli/Helper/MemoryGate.cs:12` |
 | mpkg | `MpkgRunner` | 16 entry workers | each worker may hold ~250 MB of in-progress bytes; a hard ceiling on top of the physical-core figure | `RePKG_Re.Cli/Command/MpkgRunner.cs:29-33`, `:52` |
 | pkg | `PkgRunner` | 2 wallpapers | one 4K materialisation is ~50 MB of pixels plus PNG scratch buffers | `RePKG_Re.Cli/Command/PkgRunner.cs:12-21`, `:32` |
-| pack | `PackRunner` | 2 wallpapers | a packed texture is fully resident before it lands on disk | `RePKG_Re.Cli/Command/Pack.cs:134-143`, `:151` |
+| pack | `PackRunner` (declared inside `RePKG_Re.Cli/Command/Pack.cs:141`; there is no `PackRunner.cs`) | 2 wallpapers | a packed texture is fully resident before it lands on disk | `RePKG_Re.Cli/Command/Pack.cs:134-143`, `:151` |
 | inspect | `InspectRunner` | none | reads only, writes nothing, so the packing argument does not apply | `RePKG_Re.Cli/Command/InspectRunner.cs:18-31` |
-
-`PackRunner` is declared inside `RePKG_Re.Cli/Command/Pack.cs:141`; there is no `PackRunner.cs`.
 
 ## Two inner knobs, both capped at 8
 
@@ -268,10 +257,9 @@ stdout is the JSON event protocol and a non-JSON line would break the caller's p
 appears even for a manifest whose input does not exist — which is how the CI probes use it.
 
 That line is the only place reporting the two numbers the run actually chose: which source the available memory
-came from (host free memory, or a named cgroup layer) and where the thread count came from (`--threads`,
-`manifest.threads`, `sysfs thread_siblings`, `cgroup v2 cpu.max`, `Environment.ProcessorCount`) —
-`RePKG_Re.Cli/Helper/SystemInfo.cs:41-52` and `RePKG_Re.Cli/Helper/ProcessorInfo.cs:21-25`. Both
-describe-providers reread small files, so neither belongs in the sampling loop. In a container this is the
+came from (host free memory, or a named cgroup layer — `RePKG_Re.Cli/Helper/SystemInfo.cs:41-52`) and where the
+thread count came from (`--threads`, `manifest.threads`, `sysfs thread_siblings`, `cgroup v2 cpu.max`,
+`Environment.ProcessorCount` — `RePKG_Re.Cli/Helper/ProcessorInfo.cs:21-25`). In a container this is the
 difference between "the gate is enforcing the limit" and "the gate is sizing from the host and the container
 will be OOM-killed", and nothing else in the output tells you which.
 
@@ -281,10 +269,7 @@ will be OOM-killed", and nothing else in the output tells you which.
   high-water mark", and `RePKG_Re.Cli/Command/Batch.cs:34` and `:120` likewise cite net472 defaults. Every
   project file declares net10.0 (`RePKG_Re/RePKG_Re.csproj:6`, `RePKG_Re.Cli/RePKG_Re.Cli.csproj:5`,
   `RePKG_Re.Core/RePKG_Re.Core.csproj:3`), so the behaviours being worked around are real but the framework
-  attribution is out of date. `CHANGELOG.md:165` and `:181` carry the same framing as a v0.5.0-era release
-  note, where it was accurate.
-* `RePKG_Re.Cli/Command/BatchManifest.cs:18` documents manifest `threads` as "0 = CPU core count", while
-  `RePKG_Re.Cli/Command/Batch.cs:45` uses the physical core count; `README.md:140` is the accurate one.
+  attribution is out of date (`CHANGELOG.md:165` repeats it in the v0.5.0 entry, where it was accurate).
 
 ## Related
 
